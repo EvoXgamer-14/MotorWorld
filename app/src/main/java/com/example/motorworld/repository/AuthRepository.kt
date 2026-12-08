@@ -1,8 +1,8 @@
 package com.example.motorworld.repository
-
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
 
 class AuthRepository {
 
@@ -19,6 +19,22 @@ class AuthRepository {
         onError: (String) -> Unit
     ) {
         auth.signInWithEmailAndPassword(email.trim(), password)
+            .addOnSuccessListener {
+                onExito()
+            }
+            .addOnFailureListener { excepcion ->
+                onError(traducirErrorFirebase(excepcion))
+            }
+    }
+
+
+    fun iniciarSesionConGoogle(
+        idToken: String,
+        onExito: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val credencial = GoogleAuthProvider.getCredential(idToken, null)
+        auth.signInWithCredential(credencial)
             .addOnSuccessListener {
                 onExito()
             }
@@ -56,10 +72,10 @@ class AuthRepository {
             }
     }
 
-
     fun cerrarSesion() {
         auth.signOut()
     }
+
 
     private fun traducirErrorFirebase(excepcion: Exception): String {
         val codigo = (excepcion as? FirebaseAuthException)?.errorCode
